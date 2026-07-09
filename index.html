@@ -3,36 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>카카오 지도 띄우기</title>
+    <title>대구/경북 인접지역 지도</title>
     
     <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=1bdbe8d4ef41abf6c593dfc1747132dc"></script>
     
     <style>
-        /* 지도를 보여줄 영역의 크기를 설정합니다 */
-        #map {
-            width: 100%;
-            height: 500px;
-        }
+        #map { width: 100%; height: 700px; }
+        .area-label { font-weight: bold; font-size: 12px; text-shadow: -1px 0 #fff, 0 1px #fff, 1px 0 #fff, 0 -1px #fff; }
     </style>
 </head>
 <body>
 
-    <h2>나의 카카오 지도</h2>
-    
+    <h2>대구 및 인접 경북지역 지도</h2>
     <div id="map"></div>
 
     <script>
-        // 지도를 표시할 div를 가져옵니다
-        var container = document.getElementById('map'); 
-        
-        // 지도의 중심 좌표와 확대 정도를 설정합니다
-        var options = { 
-            center: new kakao.maps.LatLng(37.5665, 126.9780), // 기준 좌표 (서울시청)
-            level: 3 // 확대 레벨 (숫자가 작을수록 가깝게 보입니다)
+        // 1. 지도 기본 설정 (중심점: 대구광역시청 부근)
+        var mapContainer = document.getElementById('map'); 
+        var mapOption = { 
+            center: new kakao.maps.LatLng(35.8714, 128.6014), 
+            level: 10 // 넓은 지역을 봐야 하므로 축소(레벨 10)
         };
+        var map = new kakao.maps.Map(mapContainer, mapOption);
 
-        // 지도를 생성합니다
-        var map = new kakao.maps.Map(container, options);
+        // 2. 색칠하고 싶은 지역 이름 목록 (대구 + 경북)
+        var targetAreas = [
+            "북구", "서구", "중구", "남구", "달서구", "달성군", "군위군", 
+            "칠곡군", "김천시", "구미시", "고령군", "성주군"
+        ];
+
+        // 3. 행정구역 경계 좌표(GeoJSON) 데이터 불러오기
+        // 주의: 이 코드가 작동하려면 깃허브에 행정구역 좌표가 담긴 json 파일이 있어야 합니다!
+        fetch('korea.json') // 깃허브에 올릴 json 파일 이름
+            .then(response => response.json())
+            .then(geojson => {
+                var data = geojson.features;
+
+                data.forEach(function(feature) {
+                    var name = feature.properties.SIG_KOR_NM; // 지역 이름 (예: "북구")
+                    
+                    // 만약 우리가 칠하고 싶은 지역 목록에 포함되어 있다면?
+                    if (targetAreas.includes(name)) {
+                        var coordinates = feature.geometry.coordinates[0]; // 해당 지역의 테두리 좌표들
+                        var path = []; // 카카오맵에 전달할 경로 배열
+                        
+                        // 좌표들을 카카오맵 위경도 객체로 변환
+                        coordinates.forEach(function(coord) {
+                            path.push(new kakao.maps.LatLng(coord[1], coord[0]));
+                        });
+
+                        // 다각형(폴리곤) 그리기
+                        var polygon = new kakao.maps.Polygon({
+                            map: map,
+                            path: path,
+                            strokeWeight: 2,           // 테두리 두께
+                            strokeColor: '#004c80',    // 테두리 색상
+                            strokeOpacity: 0.8,        // 테두리 투명도
+                            fillColor: '#b3d9ff',      // 채우기 색상 (연한 파란색)
+                            fillOpacity: 0.7           // 채우기 투명도
+                        });
+                    }
+                });
+            })
+            .catch(error => console.log('데이터를 불러오는데 실패했습니다: ', error));
     </script>
 </body>
 </html>
