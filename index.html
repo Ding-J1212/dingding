@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>카카오 지도 불러오기</title>
+    <title>카카오 지도 띄우기</title>
     
     <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=1bdbe8d4ef41abf6c593dfc1747132dc"></script>
     
     <style>
-        /* 지도가 표시될 영역의 크기 설정 */
+        /* 지도를 보여줄 영역의 크기를 설정합니다 */
         #map {
             width: 100%;
             height: 500px;
@@ -17,19 +17,21 @@
 </head>
 <body>
 
-    <h2>내 깃허브 페이지에 카카오 지도 띄우기</h2>
+    <h2>나의 카카오 지도</h2>
     
     <div id="map"></div>
 
     <script>
-        // 지도를 띄우는 자바스크립트 코드
-        var container = document.getElementById('map'); // 지도를 담을 영역의 DOM 레퍼런스
+        // 지도를 표시할 div를 가져옵니다
+        var container = document.getElementById('map'); 
+        
+        // 지도의 중심 좌표와 확대 정도를 설정합니다
         var options = { 
-            center: new kakao.maps.LatLng(37.5665, 126.9780), // 지도의 중심좌표 (현재: 서울시청)
-            level: 3 // 지도의 확대 레벨 (숫자가 작을수록 확대됨)
+            center: new kakao.maps.LatLng(37.5665, 126.9780), // 기준 좌표 (서울시청)
+            level: 3 // 확대 레벨 (숫자가 작을수록 가깝게 보입니다)
         };
 
-        // 지도 생성 및 객체 리턴
+        // 지도를 생성합니다
         var map = new kakao.maps.Map(container, options);
     </script>
 </body>
